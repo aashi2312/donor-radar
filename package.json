@@ -1,0 +1,15 @@
+{
+  "name": "donor-radar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Emergency blood donor finder (MERN)",
+  "scripts": {
+    "install:all": "npm install --prefix server && npm install --prefix client",
+    "server": "npm run dev --prefix server",
+    "client": "npm run dev --prefix client",
+    "seed": "npm run seed --prefix server",
+    "seed:large": "npm run seed --prefix server -- --donors=300",
+    "test": "npm test --prefix server",
+    "build": "npm run build --prefix client"
+  }
+}
