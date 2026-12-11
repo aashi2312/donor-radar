@@ -31,4 +31,11 @@ const setAvailability = asyncHandler(async (req, res) => {
   res.json({ success: true, user: userToPrivate(req.user) });
 });
 
-module.exports = { updateMe, setAvailability };
+// PATCH /api/donors/me/donated  - record a donation made today (starts the cooldown)
+const markDonated = asyncHandler(async (req, res) => {
+  req.user.lastDonationDate = new Date();
+  await req.user.save();
+  res.json({ success: true, user: userToPrivate(req.user) });
+});
+
+module.exports = { updateMe, setAvailability, markDonated };

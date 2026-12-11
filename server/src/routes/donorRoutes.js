@@ -1,5 +1,5 @@
 const router = require('express').Router();
-const { updateMe, setAvailability } = require('../controllers/donorController');
+const { updateMe, setAvailability, markDonated } = require('../controllers/donorController');
 const { protect } = require('../middleware/auth');
 const { validateBody, rules } = require('../utils/validate');
 
@@ -21,5 +21,6 @@ router.put(
 );
 
 router.patch('/me/availability', validateBody({ isAvailable: { type: 'boolean', required: true, label: 'Availability' } }), setAvailability);
+router.patch('/me/donated', markDonated);
 
 module.exports = router;
