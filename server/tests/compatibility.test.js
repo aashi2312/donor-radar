@@ -29,3 +29,79 @@ describe('blood compatibility', () => {
     expect(canDonate('X+', 'A+')).toBe(false);
   });
 });
+
+// Explicit ABO/Rh red-cell table, written by hand (NOT derived from CAN_DONATE_TO).
+const ALL_GROUPS = ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'];
+
+const EXPECTED_RECIPIENTS = {
+  'O-': ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'],
+  'O+': ['O+', 'A+', 'B+', 'AB+'],
+  'A-': ['A-', 'A+', 'AB-', 'AB+'],
+  'A+': ['A+', 'AB+'],
+  'B-': ['B-', 'B+', 'AB-', 'AB+'],
+  'B+': ['B+', 'AB+'],
+  'AB-': ['AB-', 'AB+'],
+  'AB+': ['AB+'],
+};
+
+const EXPECTED_DONORS = {
+  'O-': ['O-'],
+  'O+': ['O-', 'O+'],
+  'A-': ['O-', 'A-'],
+  'A+': ['O-', 'O+', 'A-', 'A+'],
+  'B-': ['O-', 'B-'],
+  'B+': ['O-', 'O+', 'B-', 'B+'],
+  'AB-': ['O-', 'A-', 'B-', 'AB-'],
+  'AB+': ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'],
+};
+
+const sorted = (arr) => [...arr].sort();
+
+const MATRIX = ALL_GROUPS.flatMap((donor) =>
+  ALL_GROUPS.map((recipient) => [donor, recipient, EXPECTED_RECIPIENTS[donor].includes(recipient)])
+);
+
+describe('full 8x8 compatibility matrix', () => {
+  test('the module knows exactly the 8 ABO/Rh groups', () => {
+    expect(sorted(BLOOD_GROUPS)).toEqual(sorted(ALL_GROUPS));
+  });
+
+  test('the hand-written tables are inverses of each other (sanity check of the test data)', () => {
+    expect(MATRIX).toHaveLength(64);
+    MATRIX.forEach(([donor, recipient, ok]) => {
+      expect(EXPECTED_DONORS[recipient].includes(donor)).toBe(ok);
+    });
+  });
+
+  test.each(MATRIX)('canDonate(%s → %s) is %s', (donor, recipient, expected) => {
+    expect(canDonate(donor, recipient)).toBe(expected);
+  });
+
+  test.each(ALL_GROUPS)('recipientGroupsFor(%s) matches the table', (group) => {
+    expect(sorted(recipientGroupsFor(group))).toEqual(sorted(EXPECTED_RECIPIENTS[group]));
+  });
+
+  test.each(ALL_GROUPS)('donorGroupsFor(%s) matches the table', (group) => {
+    expect(sorted(donorGroupsFor(group))).toEqual(sorted(EXPECTED_DONORS[group]));
+  });
+
+  test('donorGroupsFor and recipientGroupsFor are consistent inverses', () => {
+    ALL_GROUPS.forEach((donor) => {
+      ALL_GROUPS.forEach((recipient) => {
+        expect(donorGroupsFor(recipient).includes(donor)).toBe(
+          recipientGroupsFor(donor).includes(recipient)
+        );
+      });
+    });
+  });
+});
+
+describe('unknown blood groups', () => {
+  test('an unknown recipient cannot receive, even from O-', () => {
+    expect(canDonate('O-', 'X+')).toBe(false);
+  });
+
+  test('recipientGroupsFor an unknown donor is empty', () => {
+    expect(recipientGroupsFor('X+')).toEqual([]);
+  });
+});
