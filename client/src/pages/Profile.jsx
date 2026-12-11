@@ -7,6 +7,7 @@ import { LocationPicker } from '../components/MapView.jsx';
 import RequestCard from '../components/RequestCard.jsx';
 import RequestDetails from '../components/RequestDetails.jsx';
 import { getBrowserLocation } from '../utils.js';
+import { useToast } from '../toast.jsx';
 
 const toDateInput = (d) => (d ? new Date(d).toISOString().slice(0, 10) : '');
 
@@ -21,7 +22,9 @@ export default function Profile() {
   const [incoming, setIncoming] = useState({ requests: [], profileComplete: true });
   const [actionError, setActionError] = useState({});
   const [busy, setBusy] = useState(false);
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const [donating, setDonating] = useState(false);
+  const toast = useToast();
+  const set =(k) => (e) => setForm({ ...form, [k]: e.target.value });
 
   const loadIncoming = useCallback(() => api('/requests/incoming').then(setIncoming).catch(() => {}), []);
   useEffect(() => { loadIncoming(); }, [loadIncoming, user.bloodGroup, user.location?.lat]);
@@ -49,6 +52,17 @@ export default function Profile() {
       const d = await api('/donors/me/availability', { method: 'PATCH', body: { isAvailable: !user.isAvailable } });
       setUser(d.user);
     } catch (err) { setMessage({ type: 'error', text: err.message }); }
+  };
+
+  const markDonated = async () => {
+    setDonating(true);
+    try {
+      const d = await api('/donors/me/donated', { method: 'PATCH' });
+      setUser(d.user);
+      // Keep the form in sync so a later "Save profile" does not send the old date back
+      setForm((f) => ({ ...f, lastDonationDate: toDateInput(d.user.lastDonationDate) }));
+      toast(`Thank you for donating! Your ${d.user.eligibility.cooldownDays}-day cooldown has started.`, 'ok');
+    } catch (err) { toast(err.message, 'error'); } finally { setDonating(false); }
   };
 
   const useMyLocation = async () => {
@@ -85,6 +99,7 @@ export default function Profile() {
               {user.lastDonationDate ? `Last donated ${toDateInput(user.lastDonationDate)}. ` : 'No donation recorded. '}
               The cooldown is {el.cooldownDays} days.
             </p>
+            <button type="button" className="btn btn-ghost btn-sm" disabled={donating} onClick={markDonated}>{donating ? 'Saving...' : 'I donated today'}</button>
             <div className="row-between line">
               <span>Available for requests</span>
               <button className={`switch ${user.isAvailable ? 'on' : ''}`} role="switch" aria-checked={user.isAvailable} aria-label="Available for requests" onClick={toggleAvailability}><span /></button>
