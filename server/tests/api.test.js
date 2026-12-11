@@ -60,4 +60,10 @@ describe('authentication', () => {
     const res = await request(app).get('/api/requests/mine');
     expect(res.status).toBe(401);
   });
+
+  test('"I donated today" needs a token', async () => {
+    const res = await request(app).patch('/api/donors/me/donated');
+    expect(res.status).toBe(401);
+    expect(res.body.success).toBe(false);
+  });
 });
