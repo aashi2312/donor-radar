@@ -105,3 +105,22 @@ describe('unknown blood groups', () => {
     expect(recipientGroupsFor('X+')).toEqual([]);
   });
 });
+
+describe('recipientGroupsFor returns a copy', () => {
+  test('mutating the result does not change the compatibility table', () => {
+    const list = recipientGroupsFor('A+');
+    list.push('O-');
+    list.sort().reverse();
+    expect(recipientGroupsFor('A+')).toEqual(['A+', 'AB+']);
+    expect(canDonate('A+', 'O-')).toBe(false);
+  });
+
+  test('each call returns a new array', () => {
+    expect(recipientGroupsFor('O-')).not.toBe(recipientGroupsFor('O-'));
+  });
+
+  test('the empty fallback for an unknown group is not shared either', () => {
+    recipientGroupsFor('X+').push('A+');
+    expect(recipientGroupsFor('X+')).toEqual([]);
+  });
+});

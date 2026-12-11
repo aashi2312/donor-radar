@@ -21,6 +21,7 @@ const donorGroupsFor = (recipientGroup) =>
   BLOOD_GROUPS.filter((donor) => CAN_DONATE_TO[donor].includes(recipientGroup));
 
 // Which recipient groups can this donor give to? (used to find requests for a donor)
-const recipientGroupsFor = (donorGroup) => CAN_DONATE_TO[donorGroup] || [];
+// Returns a copy so callers cannot mutate the shared table.
+const recipientGroupsFor = (donorGroup) => [...(CAN_DONATE_TO[donorGroup] || [])];
 
 module.exports = { BLOOD_GROUPS, CAN_DONATE_TO, canDonate, donorGroupsFor, recipientGroupsFor };

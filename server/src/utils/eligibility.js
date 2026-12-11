@@ -2,7 +2,11 @@
 // This is a simplification: real rules vary by country and by person (see README limitations).
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const cooldownDays = () => Number(process.env.DONATION_COOLDOWN_DAYS) || 90;
+// Only a positive, finite number is accepted; negative, zero or non-numeric falls back to 90.
+const cooldownDays = () => {
+  const days = Number(process.env.DONATION_COOLDOWN_DAYS);
+  return Number.isFinite(days) && days > 0 ? days : 90;
+};
 
 // Donors who last donated on or before this date are eligible again.
 const cooldownCutoff = (now = new Date()) => new Date(now.getTime() - cooldownDays() * DAY_MS);

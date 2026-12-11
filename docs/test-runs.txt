@@ -1,0 +1,249 @@
+C:\Users\user\Donor-radar> npm test
+
+> donor-radar@1.0.0 test
+> npm test --prefix server
+
+
+> donor-radar-server@1.0.0 test
+> jest --runInBand
+
+ PASS  tests/api.test.js (25.81 s)
+ PASS  tests/matching.test.js
+ PASS  tests/compatibility.test.js
+ PASS  tests/eligibility.test.js
+ PASS  tests/validate.test.js
+ PASS  tests/geo.test.js
+ PASS  tests/serializers.test.js
+
+Test Suites: 7 passed, 7 total
+Tests:       139 passed, 139 total
+Snapshots:   0 total
+Time:        32.354 s
+Ran all test suites.
+PS C:\Users\user\Donor-radar> npm test
+
+> donor-radar@1.0.0 test
+> npm test --prefix server
+
+
+> donor-radar-server@1.0.0 test
+> jest --runInBand
+
+ PASS  tests/api.test.js (5.298 s)
+ FAIL  tests/matching.test.js
+  ● matching filter › cooldown: never donated OR last donation on or before the cutoff
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -2,9 +2,9 @@
+        Object {
+          "lastDonationDate": null,
+        },
+        Object {
+          "lastDonationDate": Object {
+    -       "$lte": 2026-09-11T12:00:00.000Z,
+    +       "$lte": 2026-09-21T12:00:00.000Z,
+          },
+        },
+      ]
+
+      20 |     const f = buildDonorFilter({ bloodGroup: 'B+', requester }, now);
+      21 |     const cutoff = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
+    > 22 |     expect(f.$or).toEqual([{ lastDonationDate: null }, { lastDonationDate: { $lte: cutoff } }]);
+         |                   ^
+      23 |   });
+      24 |
+      25 |   test('critical requests search a wider radius', () => {
+
+      at Object.toEqual (tests/matching.test.js:22:19)
+
+ PASS  tests/compatibility.test.js
+ PASS  tests/geo.test.js
+ FAIL  tests/eligibility.test.js
+  ● donation cooldown (90 days) › 89 days ago is NOT eligible, 1 day remaining
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      14 |
+      15 |   test('89 days ago is NOT eligible, 1 day remaining', () => {
+    > 16 |     expect(isEligible(daysAgo(89), now)).toBe(false);
+         |                                          ^
+      17 |     expect(daysUntilEligible(daysAgo(89), now)).toBe(1);
+      18 |   });
+      19 |
+
+      at Object.toBe (tests/eligibility.test.js:16:42)
+
+  ● donation cooldown (90 days) › yesterday leaves about 89 days
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 89
+    Received: 79
+
+      24 |
+      25 |   test('yesterday leaves about 89 days', () => {
+    > 26 |     expect(daysUntilEligible(daysAgo(1), now)).toBe(89);
+         |                                                ^
+      27 |   });
+      28 |
+      29 |   test('the cooldown length can be configured', () => {
+
+      at Object.toBe (tests/eligibility.test.js:26:48)
+
+  ● cooldown boundary: day 89, 90 and 91 after donating › donated 89 days ago → eligible: false, days left: 1
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      49 |     [91, true, 0],
+      50 |   ])('donated %i days ago → eligible: %s, days left: %i', (n, eligible, left) => {
+    > 51 |     expect(isEligible(daysAgo(n), now)).toBe(eligible);
+         |                                         ^
+      52 |     expect(daysUntilEligible(daysAgo(n), now)).toBe(left);
+      53 |   });
+      54 | });
+
+      at toBe (tests/eligibility.test.js:51:41)
+
+  ● cooldown edge cases › 90 days minus 1 ms is NOT eligible, and rounds up to 1 day left
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      59 |   test('90 days minus 1 ms is NOT eligible, and rounds up to 1 day left', () => {
+      60 |     const justShort = new Date(now.getTime() - 90 * DAY + 1);
+    > 61 |     expect(isEligible(justShort, now)).toBe(false);
+         |                                        ^
+      62 |     expect(daysUntilEligible(justShort, now)).toBe(1);
+      63 |   });
+      64 |
+
+      at Object.toBe (tests/eligibility.test.js:61:40)
+
+  ● cooldown edge cases › lastDonationDate given as an ISO string is parsed
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      66 |     expect(isEligible(daysAgo(90).toISOString(), now)).toBe(true);
+      67 |     expect(daysUntilEligible(daysAgo(90).toISOString(), now)).toBe(0);
+    > 68 |     expect(isEligible(daysAgo(89).toISOString(), now)).toBe(false);
+         |                                                        ^
+      69 |     expect(daysUntilEligible(daysAgo(89).toISOString(), now)).toBe(1);
+      70 |   });
+      71 |
+
+      at Object.toBe (tests/eligibility.test.js:68:56)
+
+  ● DONATION_COOLDOWN_DAYS fallbacks › '0' falls back to the 90-day default (Number('0') is falsy)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 90
+    Received: 80
+
+      82 |   test("'0' falls back to the 90-day default (Number('0') is falsy)", () => {
+      83 |     process.env.DONATION_COOLDOWN_DAYS = '0';
+    > 84 |     expect(cooldownDays()).toBe(90);
+         |                            ^
+      85 |     expect(cooldownCutoff(now).getTime()).toBe(now.getTime() - 90 * DAY);
+      86 |     expect(isEligible(daysAgo(60), now)).toBe(false);
+      87 |     expect(daysUntilEligible(daysAgo(60), now)).toBe(30);
+
+      at Object.toBe (tests/eligibility.test.js:84:28)
+
+  ● DONATION_COOLDOWN_DAYS fallbacks › non-numeric 'abc' falls back to the 90-day default (NaN is falsy)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 90
+    Received: 80
+
+      90 |   test("non-numeric 'abc' falls back to the 90-day default (NaN is falsy)", () => {
+      91 |     process.env.DONATION_COOLDOWN_DAYS = 'abc';
+    > 92 |     expect(cooldownDays()).toBe(90);
+         |                            ^
+      93 |     expect(cooldownCutoff(now).getTime()).toBe(now.getTime() - 90 * DAY);
+      94 |     expect(isEligible(daysAgo(89), now)).toBe(false);
+      95 |     expect(isEligible(daysAgo(90), now)).toBe(true);
+
+      at Object.toBe (tests/eligibility.test.js:92:28)
+
+  ● DONATION_COOLDOWN_DAYS fallbacks › negative '-5' falls back to 90, so the cutoff never moves into the future
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 90
+    Received: 80
+
+       98 |   test("negative '-5' falls back to 90, so the cutoff never moves into the future", () => {
+       99 |     process.env.DONATION_COOLDOWN_DAYS = '-5';
+    > 100 |     expect(cooldownDays()).toBe(90);
+          |                            ^
+      101 |     expect(cooldownCutoff(now).getTime()).toBe(now.getTime() - 90 * DAY);
+      102 |     expect(isEligible(daysAgo(10), now)).toBe(false);
+      103 |     expect(isEligible(now, now)).toBe(false);
+
+      at Object.toBe (tests/eligibility.test.js:100:28)
+
+  ● DONATION_COOLDOWN_DAYS fallbacks › 'Infinity' falls back to 90 instead of producing an invalid cutoff date
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 90
+    Received: 80
+
+      106 |   test("'Infinity' falls back to 90 instead of producing an invalid cutoff date", () => {
+      107 |     process.env.DONATION_COOLDOWN_DAYS = 'Infinity';
+    > 108 |     expect(cooldownDays()).toBe(90);
+          |                            ^
+      109 |   });
+      110 |
+      111 |   test('a positive value is still accepted', () => {
+
+      at Object.toBe (tests/eligibility.test.js:108:28)
+
+ PASS  tests/validate.test.js
+ PASS  tests/serializers.test.js
+
+Test Suites: 2 failed, 5 passed, 7 total
+Tests:       10 failed, 129 passed, 139 total
+Snapshots:   0 total
+Time:        6.706 s, estimated 27 s
+Ran all test suites.
+PS C:\Users\user\Donor-radar> npm test
+
+> donor-radar@1.0.0 test
+> npm test --prefix server
+
+
+> donor-radar-server@1.0.0 test
+> jest --runInBand
+
+ PASS  tests/matching.test.js
+ PASS  tests/eligibility.test.js
+ PASS  tests/api.test.js
+ PASS  tests/compatibility.test.js
+ PASS  tests/geo.test.js
+ PASS  tests/validate.test.js
+ PASS  tests/serializers.test.js
+
+Test Suites: 7 passed, 7 total
+Tests:       139 passed, 139 total
+Snapshots:   0 total
+Time:        2.959 s, estimated 7 s
+Ran all test suites.
+PS C:\Users\user\Donor-radar> 

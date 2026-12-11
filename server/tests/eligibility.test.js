@@ -94,4 +94,22 @@ describe('DONATION_COOLDOWN_DAYS fallbacks', () => {
     expect(isEligible(daysAgo(89), now)).toBe(false);
     expect(isEligible(daysAgo(90), now)).toBe(true);
   });
+
+  test("negative '-5' falls back to 90, so the cutoff never moves into the future", () => {
+    process.env.DONATION_COOLDOWN_DAYS = '-5';
+    expect(cooldownDays()).toBe(90);
+    expect(cooldownCutoff(now).getTime()).toBe(now.getTime() - 90 * DAY);
+    expect(isEligible(daysAgo(10), now)).toBe(false);
+    expect(isEligible(now, now)).toBe(false);
+  });
+
+  test("'Infinity' falls back to 90 instead of producing an invalid cutoff date", () => {
+    process.env.DONATION_COOLDOWN_DAYS = 'Infinity';
+    expect(cooldownDays()).toBe(90);
+  });
+
+  test('a positive value is still accepted', () => {
+    process.env.DONATION_COOLDOWN_DAYS = '56';
+    expect(cooldownDays()).toBe(56);
+  });
 });
