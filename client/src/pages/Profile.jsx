@@ -99,7 +99,9 @@ export default function Profile() {
               {user.lastDonationDate ? `Last donated ${toDateInput(user.lastDonationDate)}. ` : 'No donation recorded. '}
               The cooldown is {el.cooldownDays} days.
             </p>
-            <button type="button" className="btn btn-ghost btn-sm" disabled={donating} onClick={markDonated}>{donating ? 'Saving...' : 'I donated today'}</button>
+            {toDateInput(user.lastDonationDate) === toDateInput(new Date())
+              ? <button type="button" className="btn btn-sm btn-done" disabled aria-live="polite">&#10003; Donation recorded today</button>
+              : <button type="button" className="btn btn-ghost btn-sm" disabled={donating} onClick={markDonated}>{donating ? 'Saving...' : 'I donated today'}</button>}
             <div className="row-between line">
               <span>Available for requests</span>
               <button className={`switch ${user.isAvailable ? 'on' : ''}`} role="switch" aria-checked={user.isAvailable} aria-label="Available for requests" onClick={toggleAvailability}><span /></button>

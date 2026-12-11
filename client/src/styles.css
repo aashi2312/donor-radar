@@ -155,3 +155,6 @@ input:focus, textarea:focus { border-color: var(--amber); outline: none; }
 .detail-list div { display: grid; grid-template-columns: 130px 1fr; gap: 10px; font-size: 14px; }
 .detail-list dt { color: var(--muted, #8b93a5); }
 .detail-list dd { margin: 0; }
+
+/* Green confirmation state of the "I donated today" button */
+.btn-done, .btn-done:disabled { background: #0f3025; color: #5ee6a8; border: 1px solid #1f5a43; opacity: 1; cursor: default; }
