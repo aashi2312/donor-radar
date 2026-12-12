@@ -50,7 +50,7 @@ export default function PostRequest() {
             <FormField label="Patient name" error={fieldErrors.patientName}><input value={form.patientName} onChange={set('patientName')} /></FormField>
             <FormField label="Contact number" error={fieldErrors.contactPhone}><input value={form.contactPhone} onChange={set('contactPhone')} inputMode="tel" placeholder="+91..." /></FormField>
           </div>
-          <span className="hint">Donors see a shortened patient name and your number only after they accept.</span>
+          <span className="hint">Signed-in donors see these details before accepting. They are never shown on the public list or map.</span>
           <div className="two-inputs">
             <FormField label="Units" error={fieldErrors.units}><input type="number" min="1" max="10" value={form.units} onChange={set('units')} /></FormField>
             <FormField label="City" error={fieldErrors.city}><input value={form.city} onChange={set('city')} /></FormField>

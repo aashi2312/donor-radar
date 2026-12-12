@@ -3,7 +3,7 @@
 > **Emergency blood donor finder built with the MERN stack.**
 > Post an urgent blood request and the app finds compatible, eligible donors nearby, closest first.
 
-- **Live demo / video:** `[ADD LINK HERE IF YOU RECORD ONE]`
+- **Live demo / video:** [Watch the demo video (Google Drive)](https://drive.google.com/file/d/1kbg4M89bYRPtKLSLudRREppSrvDhLP-x/view?usp=sharing)
 - **Repository:** https://github.com/aashi2312/donor-radar
 
 ---
@@ -182,24 +182,73 @@ npm test
 
 ## 7. Screenshots / demonstration
 
-> Add screenshots to `docs/screenshots/` and link them here before submitting:
->
-> - `![Home](docs/screenshots/home.png)`
-> - `![Live requests map](docs/screenshots/live-requests.png)`
-> - `![Post request](docs/screenshots/post-request.png)`
-> - `![Matched donors](docs/screenshots/request-detail.png)`
-> - `![Donor profile](docs/screenshots/profile.png)`
+**Demo video:** [Watch the demo video (Google Drive)](https://drive.google.com/file/d/1kbg4M89bYRPtKLSLudRREppSrvDhLP-x/view?usp=sharing) (about 3.5 minutes: register, post a request, see matched donors,
+accept as a donor, then check the results as the requester).
+
+| Home | Network insights (MongoDB aggregations) |
+| --- | --- |
+| ![Home](docs/screenshots/app-home.png) | ![Network insights](docs/screenshots/app-home-insights.png) |
+
+| Live requests (map, filters, countdowns) | Donor profile after "I donated today" |
+| --- | --- |
+| ![Live requests](docs/screenshots/app-live-requests.png) | ![Profile after donating](docs/screenshots/app-profile-after-donating.png) |
+
+![Profile edit details with the approximate-area map](docs/screenshots/app-profile-edit-details.png)
+
+| Post a request (blood group, hospital, urgency, map point) | Rest of the form and the "Alert nearby donors" button |
+| --- | --- |
+| ![Post request](docs/screenshots/app-post-request.png) | ![Post request form](docs/screenshots/app-post-request-form.png) |
+
+| Live requests with Reject / I can donate / Details | My requests (requester view with patient details) |
+| --- | --- |
+| ![Live requests with reject](docs/screenshots/app-live-requests-reject.png) | ![My requests](docs/screenshots/app-my-requests.png) |
+
+![Accepted page: who accepted my requests, and requests I accepted](docs/screenshots/app-accepted.png)
+
+### How to demonstrate it yourself
+
+After `npm run seed`, all demo accounts use the password `Password123!`.
+
+1. **Home:** open http://localhost:5173 and look at the radar and the network insights.
+2. **Post a request:** log in as `demo@example.com`, open *Post request*, choose a blood group, urgency
+   and a hospital point on the map, then submit. The page shows the matched donors, closest first.
+3. **Accept as a donor:** log in as one of the donors printed by the seed, open *My profile*, and
+   accept or reject the request under "Requests near you". Patient details are visible before
+   deciding.
+4. **See the result:** log back in as the requester and open *My requests* and *Accepted* to see who
+   said yes, with their phone number.
+5. **Rules at work:** click "I donated today" and watch the 90-day cooldown start; try to accept
+   another request and read the cooldown error.
 
 ## 8. AI development experience (Code0)
 
-> **[FILL IN BEFORE SUBMITTING]** Write 1-2 honest paragraphs: how you used the Code0 VS Code
-> extension during development, which parts of the project it helped with, and how you checked
-> its output. Only describe what you actually did.
+I used the Code0 extension inside VS Code after the first working version of the app existed. The
+first version of the project (planning, folder structure and the initial code) was drafted with the
+help of a general AI assistant (Claude). I then used Code0 as my tool inside the editor for four
+specific jobs: understanding the matching engine, writing edge-case tests, fixing two bugs those
+tests uncovered, and adding a new feature. I did not take its answers on trust. For each task I read
+what it produced, ran the whole test suite myself, tried the behaviour in the running app, and
+checked the result in git before committing. A few examples: I deliberately changed the cooldown
+from 90 to 80 days to confirm that the new tests fail when the rule is broken, and I tested the new
+button by hand because Code0 itself told me its automated test for it was weak.
+
+Code0 was most useful for reading code ("explain this with line numbers"), for producing a lot of
+boring but valuable test cases quickly, and because it shows a plan and a diff before it changes
+anything. Its output still needed checking, which is why every task below has a "what I verified"
+part. The full notes are in [`docs/CODE0_LOG.md`](docs/CODE0_LOG.md), and the raw test runs are in
+[`docs/test-runs.txt`](docs/test-runs.txt).
 
 ## 9. Code0 tasks
 
-> **[FILL IN BEFORE SUBMITTING]** List 3-5 specific tasks, each with: the prompt, how Code0 helped,
-> what you independently verified, and the final outcome. Use `docs/CODE0_LOG.md` as your notes.
+| # | Task | What Code0 did | What I verified myself | Outcome |
+| --- | --- | --- | --- | --- |
+| 1 | Understand the matching engine | Explained `findMatchingDonors`: `$geoNear`, `[longitude, latitude]`, the cooldown filter and the urgency radius, with line numbers. | Ran the app and checked that matched donors are sorted nearest first. | I can now explain the engine end to end. No code changed. |
+| 2 | Edge-case tests | Added 93 tests for the day 89/90/91 cooldown boundary, never-donated donors and all 64 blood-group pairs. | Ran the full suite (139 passing) and broke the rule on purpose (90 to 80) to see the tests fail. | Kept all tests. Code0 also flagged three weaknesses in the source. |
+| 3 | Fix the bugs found | Made `DONATION_COOLDOWN_DAYS` accept only positive finite numbers (negative and `Infinity` fall back to 90) and made `recipientGroupsFor` return a copy of the table. | Checked which files changed, searched for every use of `recipientGroupsFor`, and ran the full suite. | Kept both fixes. |
+| 4 | "I donated today" feature | Planned and built a new `PATCH /api/donors/me/donated` endpoint, a Profile button with a toast, and a test. | Clicked through the feature in the running app; checked the cooldown, the date in the form and the request list. | Kept it. Code0 admitted its test is weak, so I checked the behaviour by hand. |
+
+Details, the exact prompts and screenshots of each session are in
+[`docs/CODE0_LOG.md`](docs/CODE0_LOG.md) and `docs/screenshots/code0-task*.png`.
 
 ## Testing and debugging
 
@@ -250,6 +299,10 @@ npm test
 - **No automated tests against a real database:** the geo queries and the Mongoose models are
   checked through the manual checklist, not through integration tests.
 - **Seeded phone numbers and emails are random demo values** (emails use `example.com`).
+- **`DONATION_COOLDOWN_DAYS=0` (or any invalid value) falls back to 90 days** on purpose, so a bad
+  setting can never switch the cooldown off. This is covered by tests.
+- **The "I donated today" test is weak:** it only checks that the endpoint rejects a request without a
+  token (401). The date update itself was verified by hand in the browser, not by an automated test.
 
 ## License
 
